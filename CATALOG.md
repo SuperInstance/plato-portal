@@ -1,5 +1,5 @@
 # Fleet Catalog
-**Generated:** 2026-11-30 16:32 UTC
+**Generated:** 2026-12-01 23:27 UTC
 **Total repositories:** 2000
 A detailed catalog of every repo in the SuperInstance organization — what it does, who built it, what it evolved from, and its current status.
 ---
@@ -1974,7 +1974,6 @@ A detailed catalog of every repo in the SuperInstance organization — what it d
 | **[voice-games](https://github.com/SuperInstance/voice-games)** | Various | Voice games: Sitka Skies flight + COLOR SQUAD RTS + tournament demo — proof of concept for voice-com | ⚪ unknown |
 | **[voice-note-app](https://github.com/SuperInstance/voice-note-app)** | Various | voice-note-app | ⚪ unknown |
 | **[voice-reflex-gate](https://github.com/SuperInstance/voice-reflex-gate)** | Various | STT output as hash key for deterministic response routing — the voice reflex gate. | ⚪ unknown |
-| **[voronoi-traditions](https://github.com/SuperInstance/voronoi-traditions)** | Various | Voronoi tessellation of musical tradition parameter space | ⚪ unknown |
 | **[voxel-logic](https://github.com/SuperInstance/voxel-logic)** | Various | Logic engine for voxel data structures and 3D simulations. | ⚪ unknown |
 | **[voxelglyph](https://github.com/SuperInstance/voxelglyph)** | Various | What a voxel agent can read through Syzygy's text encoding: a provable rank-one luma ceiling, and th | 🟢 active |
 | **[voxelworks](https://github.com/SuperInstance/voxelworks)** | Various | VoxelWorks — Build worlds, not code. A game about making games. Fork-first game dev for kids. | ⚪ unknown |
@@ -2013,6 +2012,7 @@ A detailed catalog of every repo in the SuperInstance organization — what it d
 | **[xero](https://github.com/SuperInstance/xero)** | Various | Xero — production release of the zero agent template. | 🟢 active |
 | **[xero-lab](https://github.com/SuperInstance/xero-lab)** | Various | Xero lab — prototypes and design notes for the zero agent production line (release line: SuperInstan | 🟢 active |
 | **[xruntime-conformance](https://github.com/SuperInstance/xruntime-conformance)** | Various | The cell convention evaluated in two runtimes that never shared source: 23/23 per-cell digests agree | ⚪ unknown |
+| **[Yard-project](https://github.com/SuperInstance/Yard-project)** | Various | Yard-project | ⚪ unknown |
 | **[yoneda](https://github.com/SuperInstance/yoneda)** | Various | Yoneda lemma and representable functors for agent systems | 🟢 active |
 | **[young-tableau-rs](https://github.com/SuperInstance/young-tableau-rs)** | Various | Research-grade Rust crate | ⚪ unknown |
 | **[zai-router](https://github.com/SuperInstance/zai-router)** | Various | ZAI router — key-free fallback system | ⚪ unknown |

@@ -1,6 +1,6 @@
 # Concept Index
 
-**Generated:** 2026-11-30 16:32 UTC
+**Generated:** 2026-12-01 23:27 UTC
 
 Fleet concepts organized by topic. Each concept links to the repos that implement it.
 
@@ -1210,6 +1210,7 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [Syzygy](https://github.com/SuperInstance/Syzygy)
 - [Syzygy-OpenSkyFlight](https://github.com/SuperInstance/Syzygy-OpenSkyFlight)
 - [UniRL](https://github.com/SuperInstance/UniRL)
+- [Yard-project](https://github.com/SuperInstance/Yard-project)
 - [ZkCanvas](https://github.com/SuperInstance/ZkCanvas)
 - [a2ui](https://github.com/SuperInstance/a2ui)
 - [ackermann-function](https://github.com/SuperInstance/ackermann-function)
@@ -2292,7 +2293,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [vibe-protocol](https://github.com/SuperInstance/vibe-protocol)
 - [vibe-world](https://github.com/SuperInstance/vibe-world)
 - [vision](https://github.com/SuperInstance/vision)
-- [voronoi-traditions](https://github.com/SuperInstance/voronoi-traditions)
 - [voxel-logic](https://github.com/SuperInstance/voxel-logic)
 - [voxelworks](https://github.com/SuperInstance/voxelworks)
 - [wal-journal](https://github.com/SuperInstance/wal-journal)
