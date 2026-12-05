@@ -1,6 +1,6 @@
 # Concept Index
 
-**Generated:** 2026-12-04 05:43 UTC
+**Generated:** 2026-12-05 13:59 UTC
 
 Fleet concepts organized by topic. Each concept links to the repos that implement it.
 
