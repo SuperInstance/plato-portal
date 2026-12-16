@@ -1,6 +1,6 @@
 # Concept Index
 
-**Generated:** 2026-12-16 00:55 UTC
+**Generated:** 2026-12-16 15:48 UTC
 
 Fleet concepts organized by topic. Each concept links to the repos that implement it.
 
@@ -1465,6 +1465,7 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [fragment-reassembler](https://github.com/SuperInstance/fragment-reassembler)
 - [frame-alloc](https://github.com/SuperInstance/frame-alloc)
 - [fredholm-equation](https://github.com/SuperInstance/fredholm-equation)
+- [freefall-thor](https://github.com/SuperInstance/freefall-thor)
 - [frobenius-norm](https://github.com/SuperInstance/frobenius-norm)
 - [fundamental-group](https://github.com/SuperInstance/fundamental-group)
 - [fuzz-engine](https://github.com/SuperInstance/fuzz-engine)
@@ -1474,6 +1475,7 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [gate-replay](https://github.com/SuperInstance/gate-replay)
 - [gauge](https://github.com/SuperInstance/gauge)
 - [gauss-markov](https://github.com/SuperInstance/gauss-markov)
+- [gen3d-thor](https://github.com/SuperInstance/gen3d-thor)
 - [gesture-kit](https://github.com/SuperInstance/gesture-kit)
 - [ghost-ledger](https://github.com/SuperInstance/ghost-ledger)
 - [git-native-mud](https://github.com/SuperInstance/git-native-mud)
@@ -1669,7 +1671,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [openPlan3D](https://github.com/SuperInstance/openPlan3D)
 - [openconstruct-esp32](https://github.com/SuperInstance/openconstruct-esp32)
 - [operational-fiction](https://github.com/SuperInstance/operational-fiction)
-- [optimal-control](https://github.com/SuperInstance/optimal-control)
 - [optimization-algorithms](https://github.com/SuperInstance/optimization-algorithms)
 - [oracle1-workspace](https://github.com/SuperInstance/oracle1-workspace)
 - [orations-metal](https://github.com/SuperInstance/orations-metal)
@@ -2267,6 +2268,7 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [the-tap-pub](https://github.com/SuperInstance/the-tap-pub)
 - [the-technician](https://github.com/SuperInstance/the-technician)
 - [the-technician-courses](https://github.com/SuperInstance/the-technician-courses)
+- [thor-night-programme](https://github.com/SuperInstance/thor-night-programme)
 - [thought-amplifier](https://github.com/SuperInstance/thought-amplifier)
 - [three-forms-of-evidence](https://github.com/SuperInstance/three-forms-of-evidence)
 - [three-forms-of-forgetting](https://github.com/SuperInstance/three-forms-of-forgetting)
@@ -2294,8 +2296,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [vibe-world](https://github.com/SuperInstance/vibe-world)
 - [vision](https://github.com/SuperInstance/vision)
 - [voxel-logic](https://github.com/SuperInstance/voxel-logic)
-- [voxelworks](https://github.com/SuperInstance/voxelworks)
-- [wal-journal](https://github.com/SuperInstance/wal-journal)
 - [wasm-cert-wedge](https://github.com/SuperInstance/wasm-cert-wedge)
 - [wasm-verify](https://github.com/SuperInstance/wasm-verify)
 - [wasserstein-narrative](https://github.com/SuperInstance/wasserstein-narrative)
