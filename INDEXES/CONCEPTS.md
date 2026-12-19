@@ -1,6 +1,6 @@
 # Concept Index
 
-**Generated:** 2026-12-18 10:56 UTC
+**Generated:** 2026-12-19 10:27 UTC
 
 Fleet concepts organized by topic. Each concept links to the repos that implement it.
 
@@ -523,7 +523,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [openconstruct-ts](https://github.com/SuperInstance/openconstruct-ts)
 - [openconstruct-zig](https://github.com/SuperInstance/openconstruct-zig)
 - [openrooms](https://github.com/SuperInstance/openrooms)
-- [optimal-transport-agents-rs](https://github.com/SuperInstance/optimal-transport-agents-rs)
 - [optimal-transport-rs](https://github.com/SuperInstance/optimal-transport-rs)
 - [oracle-relay](https://github.com/SuperInstance/oracle-relay)
 - [oracle-tui](https://github.com/SuperInstance/oracle-tui)
@@ -1655,6 +1654,7 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [naDir](https://github.com/SuperInstance/naDir)
 - [negative-knowledge](https://github.com/SuperInstance/negative-knowledge)
 - [negctl](https://github.com/SuperInstance/negctl)
+- [neon-brass-thor](https://github.com/SuperInstance/neon-brass-thor)
 - [nexus-vessel](https://github.com/SuperInstance/nexus-vessel)
 - [night-city](https://github.com/SuperInstance/night-city)
 - [nmea-bridge](https://github.com/SuperInstance/nmea-bridge)
