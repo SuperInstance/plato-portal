@@ -1,6 +1,6 @@
 # Concept Index
 
-**Generated:** 2026-12-19 10:27 UTC
+**Generated:** 2026-12-20 10:34 UTC
 
 Fleet concepts organized by topic. Each concept links to the repos that implement it.
 
@@ -107,7 +107,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [si-runtime-js](https://github.com/SuperInstance/si-runtime-js)
 - [si-runtime-zig](https://github.com/SuperInstance/si-runtime-zig)
 - [si-variational-agent](https://github.com/SuperInstance/si-variational-agent)
-- [warp-flux-poc](https://github.com/SuperInstance/warp-flux-poc)
 
 ## Crdt
 
@@ -218,7 +217,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [quilt-full-stack-demo](https://github.com/SuperInstance/quilt-full-stack-demo)
 - [snapkit-flux-bridge](https://github.com/SuperInstance/snapkit-flux-bridge)
 - [snapkit-v2](https://github.com/SuperInstance/snapkit-v2)
-- [warp-flux-poc](https://github.com/SuperInstance/warp-flux-poc)
 
 ## Forgemaster
 
@@ -256,7 +254,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [spread](https://github.com/SuperInstance/spread)
 - [ternary-paxos](https://github.com/SuperInstance/ternary-paxos)
 - [vessel-room-navigator](https://github.com/SuperInstance/vessel-room-navigator)
-- [warp-room](https://github.com/SuperInstance/warp-room)
 - [warp-ternary-vote](https://github.com/SuperInstance/warp-ternary-vote)
 - [warp-vote-consensus](https://github.com/SuperInstance/warp-vote-consensus)
 - [webgpu-profiler](https://github.com/SuperInstance/webgpu-profiler)
@@ -591,6 +588,7 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [plato-voice](https://github.com/SuperInstance/plato-voice)
 - [plato-workflow](https://github.com/SuperInstance/plato-workflow)
 - [playerlog-agent](https://github.com/SuperInstance/playerlog-agent)
+- [pm-ar](https://github.com/SuperInstance/pm-ar)
 - [polln](https://github.com/SuperInstance/polln)
 - [poly-gan-shipyard](https://github.com/SuperInstance/poly-gan-shipyard)
 - [polychora-temporal](https://github.com/SuperInstance/polychora-temporal)
@@ -778,7 +776,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [voxelglyph](https://github.com/SuperInstance/voxelglyph)
 - [wardroom](https://github.com/SuperInstance/wardroom)
 - [warp](https://github.com/SuperInstance/warp)
-- [warp-room](https://github.com/SuperInstance/warp-room)
 - [warp-vote-consensus](https://github.com/SuperInstance/warp-vote-consensus)
 - [wasserstein-agents](https://github.com/SuperInstance/wasserstein-agents)
 - [wasserstein-agents-rs](https://github.com/SuperInstance/wasserstein-agents-rs)
@@ -1066,7 +1063,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [terrain](https://github.com/SuperInstance/terrain)
 - [vessel-room-navigator](https://github.com/SuperInstance/vessel-room-navigator)
 - [wardroom](https://github.com/SuperInstance/wardroom)
-- [warp-room](https://github.com/SuperInstance/warp-room)
 - [whisper-sync](https://github.com/SuperInstance/whisper-sync)
 - [whole-house-quilt](https://github.com/SuperInstance/whole-house-quilt)
 - [zeroclaw-plato](https://github.com/SuperInstance/zeroclaw-plato)
@@ -1654,6 +1650,7 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [naDir](https://github.com/SuperInstance/naDir)
 - [negative-knowledge](https://github.com/SuperInstance/negative-knowledge)
 - [negctl](https://github.com/SuperInstance/negctl)
+- [neon-brass](https://github.com/SuperInstance/neon-brass)
 - [neon-brass-thor](https://github.com/SuperInstance/neon-brass-thor)
 - [nexus-vessel](https://github.com/SuperInstance/nexus-vessel)
 - [night-city](https://github.com/SuperInstance/night-city)
