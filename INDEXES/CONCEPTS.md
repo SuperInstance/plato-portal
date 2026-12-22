@@ -1,6 +1,6 @@
 # Concept Index
 
-**Generated:** 2026-12-21 12:34 UTC
+**Generated:** 2026-12-22 12:24 UTC
 
 Fleet concepts organized by topic. Each concept links to the repos that implement it.
 
@@ -254,7 +254,6 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [spread](https://github.com/SuperInstance/spread)
 - [ternary-paxos](https://github.com/SuperInstance/ternary-paxos)
 - [vessel-room-navigator](https://github.com/SuperInstance/vessel-room-navigator)
-- [warp-ternary-vote](https://github.com/SuperInstance/warp-ternary-vote)
 - [warp-vote-consensus](https://github.com/SuperInstance/warp-vote-consensus)
 - [webgpu-profiler](https://github.com/SuperInstance/webgpu-profiler)
 
@@ -2285,6 +2284,7 @@ Fleet concepts organized by topic. Each concept links to the repos that implemen
 - [unoq-node](https://github.com/SuperInstance/unoq-node)
 - [urban-transportation-system](https://github.com/SuperInstance/urban-transportation-system)
 - [usemeter-archive](https://github.com/SuperInstance/usemeter-archive)
+- [vera](https://github.com/SuperInstance/vera)
 - [vessel-bridge](https://github.com/SuperInstance/vessel-bridge)
 - [vessel-monitor](https://github.com/SuperInstance/vessel-monitor)
 - [vessel-quest](https://github.com/SuperInstance/vessel-quest)
