@@ -583,7 +583,7 @@ The token secret is loaded from `secrets/fleet-kt-secret.env`.
 
 ```bash
 curl -X POST \
-  -H "Authorization: Bearer 2coqVwP5KbSy0as4H94Bh9DGDuqkoiqy" \
+  -H "Authorization: Bearer [paste key here]" \
   -H "Content-Type: application/json" \
   -d '{"id":"sequencer-v2-architecture","content":{"type":"architecture_design","agent_id":"oracle2","instance":"fleet","score":0.85,"branch":"sequencer","narrative":"Universal Sequencer Architecture v2 — corrected channel model from MIDI-bank-switching to node-instances in tensor embedding space with dependency graphs. Physical devices (ESP32) are first-class channels. The two-interface model (agent mixer board vs human dashboard) replaces single-grid thinking. Tensor spreadsheet as visual editor.","sloppy_summary":"Sequencer v2: channels are nodes, not MIDI ports. ESP32s are channels. Dependency graphs. Agent mixer vs human dashboard."}}' \
   https://fleet-kt-engine.casey-digennaro.workers.dev/tile
