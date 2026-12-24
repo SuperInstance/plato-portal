@@ -11,7 +11,7 @@ from .memory import AgentMemory
 from .exceptions import SuperInstanceError, AgentNotFoundError, FleetConnectionError
 from .agent_cache import AgentCache, get_default_cache, get_agent, get_cached_agent
 
-__version__ = "0.1.0"
+__version__ = "0.1.2"
 __all__ = [
     "Agent",
     "Fleet",

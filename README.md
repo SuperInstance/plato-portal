@@ -4,7 +4,7 @@
 
 > **γ + η = C** is the long-term design direction for the SuperInstance fleet, not a feature of the current SDK. See [Where this is going](#where-this-is-going).
 
-<p align="center"><img src="assets/images/hero.jpg" alt="A portal of markdown memory aboard the ship" width="640"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/SuperInstance/plato-portal/main/assets/images/hero.jpg" alt="A portal of markdown memory aboard the ship" width="640"></p>
 
 ---
 
@@ -20,6 +20,12 @@ SuperInstance is a **Python SDK for persistent, multi-agent systems**. It gives 
 The current codebase is a small, tested SDK — not the full distributed fleet described in the roadmap.
 
 ## Quick start
+
+```bash
+pip install superinstance
+```
+
+Or, to work on the SDK itself:
 
 ```bash
 git clone https://github.com/SuperInstance/plato-portal.git
