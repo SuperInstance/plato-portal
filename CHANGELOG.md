@@ -2,6 +2,12 @@
 
 All notable changes to the SuperInstance project will be documented in this file.
 
+## superinstance 0.1.2 (Python SDK)
+
+- The source archive holds only the package and its tests; 0.1.1's held the whole repository.
+- Project links point at this repository; the README starts with `pip install superinstance`.
+- `superinstance.__version__` matches the package version.
+
 ## [2026-06-14] — Agent Session Caching System
 - 🚀 **Added agent caching system** to reduce model spin-up costs by 30-50%
 - 📦 **New `AgentCache` class** with thread-safe LRU eviction and TTL expiration
