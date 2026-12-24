@@ -16,6 +16,7 @@ SuperInstance is a **Python SDK for persistent, multi-agent systems**. It gives 
 - A simple **in-memory fleet** for creating, tagging, broadcasting to, and dispatching among agents.
 - A **thread-safe LRU cache** for reusing agent instances with TTL eviction.
 - **Any language model you like**: on this machine, on your network or in the cloud. No service is built in as the default, and without a model everything but the thinking still works.
+- **Rigs**: small parts that connect into an application, and a way to pack only those it uses.
 - **No dependencies.** The standard library is enough.
 
 The current codebase is a small, tested SDK — not the full distributed fleet described in the roadmap.
@@ -122,6 +123,34 @@ When no model answers, the agent falls back to its memory, logs a warning, and k
 
 Keys stay out of logs and error messages. They are never sent along a redirect, and never over plain `http` to a machine outside your network.
 
+### Rig small parts together
+
+An application is often a few small things in a row: read a sensor, smooth it, tell someone when it gets cold. Each is a *part*. Connect the ones you need and leave the rest ashore:
+
+```python
+from superinstance import Rig
+
+rig = Rig("night watch")
+rig.add("probe", "wave", low=2, high=9, period=8)   # until the real sensor arrives
+rig.add("smooth", "mean", window=5)
+rig.add("cold", "threshold", below=4, back=5)
+rig.add("say", lambda temp: print(f"cold: {temp:.1f}"))
+
+rig.wire("probe.out", "smooth.value")
+rig.wire("smooth.out", "cold.value")
+rig.wire("cold.crossed", "say.temp")
+rig.run(seconds=10)
+```
+
+There are parts to fetch from and send to any web address, to ask a model or an agent, to wait for a person's yes, to steer, to log and to write MIDI. Your own functions are parts too. The same rig can be a JSON file, and then:
+
+```bash
+superinstance run rig.json --watch   # see each part work
+superinstance pack rig.json app/     # a folder with this rig and only the code it needs
+```
+
+[docs/RIG.md](docs/RIG.md) tells the rest, with ideas for where it can go. Three rigs to start from are in [`examples/rigs`](examples/rigs).
+
 ## Real capabilities (tested)
 
 | Capability | Where it lives |
@@ -131,6 +160,8 @@ Keys stay out of logs and error messages. They are never sent along a redirect, 
 | In-memory fleet registry, broadcast, dispatch | `superinstance/fleet.py` |
 | Thread-safe LRU agent cache with TTL eviction | `superinstance/agent_cache.py` |
 | Chat and embeddings from any OpenAI-style server, or Anthropic | `superinstance/models.py` |
+| Rigs: parts, wires, feedback, failures, background work | `superinstance/rig.py`, `superinstance/parts/` |
+| Packing a rig with only what it needs | `superinstance/pack.py` |
 | Tests for the above | `tests/` |
 
 ## Scripts and helpers
@@ -198,7 +229,7 @@ Three names meet in this repository, so here is the map:
 
 | Path | What |
 |---|---|
-| `superinstance/` | The Python SDK (`Agent`, `Fleet`, `AgentMemory`, `AgentCache`) |
+| `superinstance/` | The Python SDK (`Agent`, `Fleet`, `AgentMemory`, `Model`, `Rig` and its parts) |
 | `tests/` | pytest suite for the SDK |
 | `scripts/` | Operational helpers (backup, watchdog, catalog generation, etc.) |
 | `schemas/` | JSON Schema / TypeScript type definitions |

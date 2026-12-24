@@ -18,7 +18,7 @@ The `Agent.ask()` method has two code paths — one that asks a model (see `supe
 **Files to touch:**
 - `tests/test_sdk.py` — add a `TestAgentAskFallback` class
 
-**Skills needed:** Python, pytest, basic mocking with `unittest.mock.patch`
+**Skills needed:** Python, pytest
 
 **Hint:**
 ```python
@@ -34,9 +34,8 @@ class TestAgentAskFallback:
             raise ModelError("away")
         agent = Agent("r", memory_dir=tmp_path, model=broken)
         agent.remember("Python is fun", "preference")
-        with patch("httpx.post", side_effect=Exception("network error")):
-            result = agent.ask("What language?")
-            assert "Python" in result
+        result = agent.ask("Which python?")
+        assert "Python" in result
 ```
 
 ---

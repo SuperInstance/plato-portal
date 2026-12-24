@@ -5,6 +5,8 @@
 **Date:** 2026-06-15  
 **Status:** Supersedes v1 channel model. Retains v1's adversarial critique as valid (MIDI wire format limitations) but rejects v1's "add more channels" solution.
 
+**Since then (2026-12-24):** the node and graph described here exist as a small engine with exchangeable parts. [Rigging](../RIG.md) goes through this roadmap item by item: what is done, what is next, and what is better left to others.
+
 ---
 
 ## 1. Correction: The Channel is a Node

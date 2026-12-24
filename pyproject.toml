@@ -22,6 +22,9 @@ classifiers = [
 # The standard library is enough.
 dependencies = []
 
+[project.scripts]
+superinstance = "superinstance.__main__:main"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",

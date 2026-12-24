@@ -1,0 +1,22 @@
+{
+  "rig": 1,
+  "name": "puppet",
+  "about": "Two joints and a light, as curves in puppet.mid. Open it in any music program.",
+  "parts": {
+    "shoulder": {"part": "wave", "settings": {"low": -45, "high": 45, "period": 4}},
+    "elbow": {"part": "wave", "settings": {"low": 0, "high": 90, "period": 2}},
+    "light": {"part": "wave", "settings": {"period": 8}},
+    "tape": {
+      "part": "midi",
+      "settings": {
+        "path": "puppet.mid",
+        "tracks": {"shoulder": [-45, 45], "elbow": [0, 90], "light": [0, 1]}
+      }
+    }
+  },
+  "wires": [
+    {"from": "shoulder.out", "to": "tape.shoulder"},
+    {"from": "elbow.out", "to": "tape.elbow"},
+    {"from": "light.out", "to": "tape.light"}
+  ]
+}
