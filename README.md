@@ -15,7 +15,8 @@ SuperInstance is a **Python SDK for persistent, multi-agent systems**. It gives 
 - **Agents with long-term memory** stored as markdown files on disk.
 - A simple **in-memory fleet** for creating, tagging, broadcasting to, and dispatching among agents.
 - A **thread-safe LRU cache** for reusing agent instances with TTL eviction.
-- Optional **DeepInfra LLM integration** when `DEEPINFRA_API_KEY` is set.
+- **Any language model you like**: on this machine, on your network or in the cloud. No service is built in as the default, and without a model everything but the thinking still works.
+- **No dependencies.** The standard library is enough.
 
 The current codebase is a small, tested SDK — not the full distributed fleet described in the roadmap.
 
@@ -72,18 +73,54 @@ a2 = get_agent("coder")
 assert a1 is a2  # reused from the LRU cache
 ```
 
-### Optional LLM-powered answers
+### Give an agent a model
 
-If `DEEPINFRA_API_KEY` is set, `agent.ask()` routes the question through DeepInfra with memory context. Otherwise it falls back to keyword search over stored memories.
+`agent.ask()` answers from memory by searching for words. Name a model, and the model answers from the same memories. Which one is a setting, so changing your mind changes no code:
+
+```bash
+# On this machine: Ollama, LM Studio, llama.cpp or vLLM at their usual ports
+export SUPERINSTANCE_MODEL=ollama/llama3.2
+
+# In the cloud: the service, a slash, and the model's name there
+export SUPERINSTANCE_MODEL=openrouter/some-lab/some-model   # with OPENROUTER_API_KEY
+
+# The one at home first, and the cloud when it is asleep
+export SUPERINSTANCE_MODEL=ollama/llama3.2,openrouter/some-lab/some-model
+
+# Anywhere else that speaks the OpenAI chat API, such as a box on your network
+export SUPERINSTANCE_BASE_URL=http://192.168.1.20:8000/v1
+export SUPERINSTANCE_MODEL=the-name-it-serves
+export SUPERINSTANCE_API_KEY=...                            # only if it asks for one
+```
+
+| Before the slash | Where | Key |
+|---|---|---|
+| `ollama`, `lmstudio`, `llamacpp`, `vllm` | this machine, or another with `host=` | none (`VLLM_API_KEY` if you set one up) |
+| `anthropic`, `deepinfra`, `deepseek`, `gemini`, `groq`, `mistral`, `openai`, `openrouter`, `together` | the cloud | `ANTHROPIC_API_KEY`, `DEEPINFRA_API_KEY` and so on |
+
+The table is only a list of addresses. Anything not in it works by its address.
+
+In code, each agent can have its own:
 
 ```python
-import os
-os.environ["DEEPINFRA_API_KEY"] = "..."
+from superinstance import Agent, FirstThatAnswers, Model
 
-agent = Agent("researcher")
-agent.remember("User likes concise answers", category="preference")
-print(agent.ask("How should I answer?"))
+near = Model.at("ollama/llama3.2", host="gpu-box.local")
+far = Model("some-model", "https://llm.example.com/v1", api_key="...")
+
+scout = Agent("scout", model=near)
+writer = Agent("writer", model=FirstThatAnswers(near, far))
+parrot = Agent("parrot", model=lambda messages: messages[-1]["content"])  # any function will do
+
+scout.remember("User likes concise answers", category="preference")
+print(scout.ask("How should I answer?"))
 ```
+
+When no model answers, the agent falls back to its memory, logs a warning, and keeps the reason in `agent.model_error`.
+
+`agent.memory.search()` finds memories by meaning when `SUPERINSTANCE_EMBED_MODEL` names an embedding model, such as `ollama/nomic-embed-text`. Otherwise it searches the text.
+
+Keys stay out of logs and error messages. They are never sent along a redirect, and never over plain `http` to a machine outside your network.
 
 ## Real capabilities (tested)
 
@@ -93,8 +130,8 @@ print(agent.ask("How should I answer?"))
 | Persistent markdown memory (`SOUL.md`, `USER.md`, `MEMORY.md`, diary) | `superinstance/memory.py` |
 | In-memory fleet registry, broadcast, dispatch | `superinstance/fleet.py` |
 | Thread-safe LRU agent cache with TTL eviction | `superinstance/agent_cache.py` |
-| Optional DeepInfra LLM + embedding calls | `superinstance/agent.py`, `superinstance/memory.py` |
-| Tests for the above | `tests/test_sdk.py`, `tests/test_agent_cache.py` |
+| Chat and embeddings from any OpenAI-style server, or Anthropic | `superinstance/models.py` |
+| Tests for the above | `tests/` |
 
 ## Scripts and helpers
 

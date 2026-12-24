@@ -9,8 +9,8 @@ import os
 import time
 from superinstance import get_agent, get_default_cache
 
-# Set your DeepInfra API key (optional, for LLM capabilities)
-# os.environ["DEEPINFRA_API_KEY"] = "your-api-key-here"
+# Name a model (optional): on this machine, on your network or in the cloud
+# os.environ["SUPERINSTANCE_MODEL"] = "ollama/llama3.2"
 
 def example_basic_caching():
     """Basic example of caching and reusing agents."""
@@ -77,8 +77,8 @@ def example_with_llm():
     """Example using caching with LLM-powered agents."""
     print("=== LLM Agent Caching Example ===\n")
     
-    if not os.environ.get("DEEPINFRA_API_KEY"):
-        print("Skipping LLM example: DEEPINFRA_API_KEY not set")
+    if not os.environ.get("SUPERINSTANCE_MODEL"):
+        print("Skipping LLM example: SUPERINSTANCE_MODEL not set")
         print("Set the environment variable to try this example\n")
         return
     

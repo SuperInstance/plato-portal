@@ -2,32 +2,42 @@
 
 from __future__ import annotations
 
-import os
-from dataclasses import dataclass, field
+import logging
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from .exceptions import ModelError
 from .memory import AgentMemory
-from .exceptions import AgentNotFoundError
+from .models import Chat, Model, ModelLike, find_model
+
+log = logging.getLogger(__name__)
+
+#: How much memory goes into a prompt. The newest is kept.
+MEMORY_IN_PROMPT = 20_000
 
 
 @dataclass
 class AgentConfig:
     """Configuration for an agent."""
+
     name: str
-    model: str = "default"
-    temperature: float = 0.7
-    max_tokens: int = 4096
+    #: "service/model", a models.Model, or a function. "default" is whatever
+    #: SUPERINSTANCE_MODEL names.
+    model: ModelLike = "default"
+    #: Sent to the model when set.
+    temperature: float | None = None
+    max_tokens: int | None = None
     tools: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
 
 
 class Agent:
     """An agent with persistent memory.
-    
+
     Memory is stored as markdown files in ~/.superinstance/agents/{name}/
-    
+
     Example:
         >>> agent = Agent("researcher")
         >>> agent.remember("User prefers Python examples")
@@ -40,13 +50,21 @@ class Agent:
         name: str | AgentConfig | None = None,
         memory_dir: str | Path | None = None,
         config: AgentConfig | None = None,
+        model: ModelLike = None,
     ):
         # Accept Agent(config) style: if name is an AgentConfig, treat as config
         if isinstance(name, AgentConfig):
             config = name
             name = config.name
-        config = config or AgentConfig(name=name) if name else AgentConfig()
+        if config is None:
+            if not name:
+                raise ValueError("an agent needs a name")
+            config = AgentConfig(name=name)
+        if model is not None:
+            config = replace(config, model=model)
         self.config = config
+        #: Why the last ``ask`` could not use a model, if it could not.
+        self.model_error: ModelError | None = None
         self.name = config.name
         self.memory = AgentMemory(self.name, base_dir=memory_dir)
         self._spawned: list[Agent] = []
@@ -66,71 +84,84 @@ class Agent:
         return self.memory.recall(query)
 
     def ask(self, question: str) -> str:
-        """Answer based on memory + optional LLM.
-        
-        Uses keyword search over stored facts. If DEEPINFRA_API_KEY
-        is set in the environment, routes through an LLM for real
-        reasoning. Otherwise falls back to memory-only.
+        """Answer from memory, with a model if there is one.
+
+        The model is the agent's own, or the one SUPERINSTANCE_MODEL names;
+        see ``superinstance.models``. Without one, or when it does not answer,
+        the agent searches its memory for the words of the question. A model
+        that fails is logged as a warning and kept in ``model_error``.
         """
+        self.model_error = None
         memories = self.memory.recall()
-        
-        # Try LLM if available
-        api_key = os.environ.get("DEEPINFRA_API_KEY") or os.environ.get("DEEPINFRA_KEY")
-        if api_key and memories and memories != "No memories yet.":
+        if memories != "No memories yet.":
             try:
-                return self._ask_llm(question, memories, api_key)
-            except Exception:
-                pass  # Fall through to keyword search
-        
+                model = find_model(self.config.model)
+                if model is not None:
+                    return self._ask_model(model, question, memories)
+            except ModelError as error:
+                self.model_error = error
+                log.warning("%s answers from memory alone: %s", self.name, error)
+
         # Fallback: keyword search
-        stop_words = {"what", "does", "the", "user", "is", "are", "how", 
-                      "why", "when", "where", "who", "a", "an", "do", 
-                      "you", "have", "about", "that", "yet"}
-        words = [w.lower() for w in question.replace("?", "").replace(".", "").split() 
-                 if w.lower() not in stop_words and len(w) > 2]
-        
+        stop_words = {
+            "what",
+            "does",
+            "the",
+            "user",
+            "is",
+            "are",
+            "how",
+            "why",
+            "when",
+            "where",
+            "who",
+            "a",
+            "an",
+            "do",
+            "you",
+            "have",
+            "about",
+            "that",
+            "yet",
+        }
+        words = [
+            w.lower()
+            for w in question.replace("?", "").replace(".", "").split()
+            if w.lower() not in stop_words and len(w) > 2
+        ]
+
         for word in words:
             match = self.memory.recall(word)
             if match and match != "No memories match.":
                 return f"Based on my memory: {match.strip()}"
         return "I don't have any memories about that yet."
 
-    def _ask_llm(self, question: str, memories: str, api_key: str) -> str:
-        """Route question through DeepInfra LLM with memory context."""
-        import httpx
-        
-        # Build prompt with memory context
-        prompt = f"""You are {self.name}, an AI agent with persistent memory.
-
-Your memories:
-{memories.strip()}
-
-Human: {question}
-
-Answer concisely based on your memories. If you don't have relevant memories,
-say so."""
-        
-        resp = httpx.post(
-            "https://api.deepinfra.com/v1/openai/chat/completions",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": "deepseek-ai/DeepSeek-V4-Flash",
-                "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": 512,
-                "temperature": 0.3,
-            },
-            timeout=15.0,
+    def _ask_model(self, model: Chat, question: str, memories: str) -> str:
+        if len(memories) > MEMORY_IN_PROMPT:
+            memories = memories[-MEMORY_IN_PROMPT:].partition("\n")[2]
+        settings = {
+            k: v
+            for k in ("temperature", "max_tokens")
+            if (v := getattr(self.config, k)) is not None
+        }
+        if settings and isinstance(model, Model):
+            model = model.but(**settings)
+        return model.chat(
+            [
+                {
+                    "role": "system",
+                    "content": f"You are {self.name}, an agent with persistent memory. "
+                    "Answer concisely, from the memories below. If none of them helps, say so.\n\n"
+                    f"Memories:\n{memories.strip()}",
+                },
+                {"role": "user", "content": question},
+            ]
         )
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"].strip()
 
     def spawn(self, task: str, name: str | None = None) -> Agent:
         """Spawn a subagent for a specific task."""
         sub_name = name or f"{self.name}_sub_{len(self._spawned)}"
-        subagent = Agent(sub_name, memory_dir=self.memory.base_dir)
+        subagent = Agent(sub_name, memory_dir=self.memory.base_dir, model=self.config.model)
         subagent.memory._files["SOUL.md"] = self.memory._files["SOUL.md"]
         subagent.remember(f"Spawned from {self.name} for task: {task}", "system")
         self._spawned.append(subagent)
@@ -145,7 +176,9 @@ say so."""
             "spawned_count": len(self._spawned),
             "spawned": [s.name for s in self._spawned],
             "config": {
-                "model": self.config.model,
+                "model": self.config.model
+                if isinstance(self.config.model, str)
+                else repr(self.config.model),
                 "temperature": self.config.temperature,
                 "tools": self.config.tools,
                 "tags": self.config.tags,

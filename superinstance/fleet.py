@@ -7,11 +7,13 @@ from typing import Any
 
 from .agent import Agent, AgentConfig
 from .exceptions import AgentNotFoundError
+from .models import ModelLike
 
 
 @dataclass
 class FleetStatus:
     """Status of the fleet."""
+
     total_agents: int = 0
     active_agents: int = 0
     total_memories: int = 0
@@ -21,6 +23,7 @@ class FleetStatus:
 @dataclass
 class SpectralBalance:
     """Result of a spectral balance check."""
+
     gap: float = 0.0
     dominant_agent: str = ""
     eigenvalues: list[float] = field(default_factory=list)
@@ -28,7 +31,7 @@ class SpectralBalance:
 
 class Fleet:
     """Orchestrates multiple agents with shared memory.
-    
+
     Example:
         >>> fleet = Fleet("my_team")
         >>> scout = fleet.create_agent("scout", tags=["research"])
@@ -45,14 +48,14 @@ class Fleet:
     def create_agent(
         self,
         name: str,
-        model: str = "default",
+        model: ModelLike = "default",
         tags: list[str] | None = None,
         tools: list[str] | None = None,
     ) -> Agent:
         """Create a new agent in the fleet."""
         if name in self._agents:
             raise ValueError(f"Agent '{name}' already exists")
-        
+
         config = AgentConfig(name=name, model=model, tags=tags or [], tools=tools or [])
         agent = Agent(name, memory_dir=self.memory_dir, config=config)
         self._agents[name] = agent
@@ -110,19 +113,8 @@ class Fleet:
         return f"Dispatched '{task}' to {agent.name}"
 
     def spectral_balance(self) -> SpectralBalance:
-        """Return a placeholder SpectralBalance for the fleet.
-
-        This method is a stub and does not perform real eigenvalue decomposition
-        or capability balancing.
-        """
-        if not self._agents:
-            return SpectralBalance()
-        names = list(self._agents.keys())
-        return SpectralBalance(
-            gap=0.42,
-            dominant_agent=names[0],
-            eigenvalues=[len(self._agents)],
-        )
+        """Not built yet. Up to 0.1.2 this returned made-up numbers."""
+        raise NotImplementedError("spectral_balance is planned, not built")
 
     def remove_agent(self, name: str) -> None:
         """Remove an agent from the fleet."""

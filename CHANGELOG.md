@@ -2,6 +2,22 @@
 
 All notable changes to the SuperInstance project will be documented in this file.
 
+## superinstance 0.2.0 (Python SDK)
+
+### Any model, anywhere
+- Agents talk to any server that speaks the OpenAI chat API, and to Anthropic's: on this machine, on the network or in the cloud. `SUPERINSTANCE_MODEL` names one or several in order; `SUPERINSTANCE_BASE_URL` reaches any other address. See the README.
+- `AgentConfig.model`, `temperature` and `max_tokens` are used. Before, they were stored and ignored, and every question went to one model at DeepInfra.
+- A `DEEPINFRA_API_KEY` alone still works, with a deprecation warning.
+- A model that fails is logged and kept in `agent.model_error`. Before, nothing was said.
+- No dependencies: `httpx` is not needed any more, and `pydantic` never was.
+
+### Repaired
+- `retrieve()` gives the value stored last. It gave the first.
+- A fact of several lines is kept whole. All but the first line used to vanish from `recall()`.
+- Memory files are read and written as UTF-8 on every system.
+- An agent's name can no longer lead out of the memory folder: `/`, `\` and `..` are refused.
+- `Fleet.spectral_balance()` raises `NotImplementedError`. It returned made-up numbers.
+
 ## superinstance 0.1.2 (Python SDK)
 
 - The source archive holds only the package and its tests; 0.1.1's held the whole repository.
