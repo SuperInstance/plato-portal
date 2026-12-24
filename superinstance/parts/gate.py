@@ -15,7 +15,7 @@ class Approve(Part):
 
     A proposal is a small file in ``folder/waiting``. Move it to
     ``folder/approved`` or ``folder/refused``, by hand, with
-    ``superinstance approve``, or from any program you like. What is approved
+    ``superinstance approve`` or ``refuse``, or from any program you like. What is approved
     goes on, once, as the value that was proposed: a file that was changed on
     the way is refused. Proposals outlive a restart.
     """

@@ -223,7 +223,7 @@ class TestApprove:
     def test_refused(self, clock, desk):
         rig, _, passed = self.build(clock, desk)
         rig.tick()
-        assert main(["approve", str(desk), "--refuse", says(rig, "gate")["waiting"]]) == 0
+        assert main(["refuse", str(desk), says(rig, "gate")["waiting"]]) == 0
         rig.tick()
         assert passed == [] and says(rig, "gate")["refused"] == "publish this"
 

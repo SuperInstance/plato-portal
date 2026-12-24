@@ -13,7 +13,7 @@ All notable changes to the SuperInstance project will be documented in this file
 
 ### Small parts, connected
 - `Rig` connects small parts into an application: twelve to start with, and any function or class of your own. See `docs/RIG.md`.
-- A `superinstance` command: `parts`, `check`, `run`, `approve` and `pack`. `pack` makes a folder that runs with plain Python and holds only the code its rig uses.
+- A `superinstance` command: `parts`, `check`, `run`, `approve`, `refuse` and `pack`. `pack` makes a folder that runs with plain Python and holds only the code its rig uses.
 - `import superinstance` loads each name when it is first used.
 
 ### Repaired

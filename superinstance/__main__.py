@@ -107,12 +107,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--hz", type=float, default=10.0, help="ticks a second (10)")
     p.add_argument("--watch", action="store_true", help="show the board every second")
     p.add_argument("--json", action="store_true", help="end with everything there is to know")
-    p = commands.add_parser(
-        "approve", help="list what waits for a person; with an id, let it through"
-    )
+    p = commands.add_parser("approve", help="list what waits for a person; or let one through")
     p.add_argument("folder")
     p.add_argument("id", nargs="?")
-    p.add_argument("--refuse", action="store_true")
+    p = commands.add_parser("refuse", help="turn down one that waits")
+    p.add_argument("folder")
+    p.add_argument("id")
     p = commands.add_parser("pack", help="a folder with this rig and only what it needs")
     p.add_argument("rig")
     p.add_argument("folder")
@@ -125,8 +125,8 @@ def main(argv: list[str] | None = None) -> int:
             return check(args.rig)
         if args.command == "run":
             return run(args.rig, args.seconds, args.hz, args.watch, args.json)
-        if args.command == "approve":
-            return decide(args.folder, args.id, args.refuse)
+        if args.command in ("approve", "refuse"):
+            return decide(args.folder, args.id, refuse=args.command == "refuse")
         try:
             from .pack import main as pack
         except ImportError:
