@@ -20,3 +20,5 @@ target/
 *.wav
 .zig-cache/
 zig-out/
+# Wrangler keeps account details here
+.wrangler/
