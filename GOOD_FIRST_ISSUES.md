@@ -10,11 +10,10 @@ Before starting, read [`CONTRIBUTING.md`](./CONTRIBUTING.md) and [`QUICKSTART.md
 
 **Difficulty:** Easy
 
-The `Agent.ask()` method has two code paths — one that calls an LLM via DeepInfra, and a keyword-search fallback. The current test suite only exercises the fallback path *with* memories stored. Add tests for edge cases:
+The `Agent.ask()` method has two code paths — one that asks a model (see `superinstance/models.py`), and a keyword-search fallback. The current test suite only exercises the fallback path *with* memories stored. Add tests for edge cases:
 
 - Asking when no memories exist (already partly covered, but add a test that verifies the exact stop-word stripping logic)
 - Asking with multi-word queries that contain only stop words (`"what is the"`)
-- Asking when `DEEPINFRA_API_KEY` is set but the API call fails (mock `httpx.post` to raise, verify graceful fallback)
 
 **Files to touch:**
 - `tests/test_sdk.py` — add a `TestAgentAskFallback` class
@@ -31,8 +30,9 @@ class TestAgentAskFallback:
         # Should not crash; should return the fallback message
 
     def test_llm_failure_graceful_fallback(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("DEEPINFRA_API_KEY", "fake-key")
-        agent = Agent("r", memory_dir=tmp_path)
+        def broken(messages):
+            raise ModelError("away")
+        agent = Agent("r", memory_dir=tmp_path, model=broken)
         agent.remember("Python is fun", "preference")
         with patch("httpx.post", side_effect=Exception("network error")):
             result = agent.ask("What language?")

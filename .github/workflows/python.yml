@@ -1,0 +1,37 @@
+name: Python SDK
+
+on:
+  push:
+    branches: [main]
+    paths: ["superinstance/**", "tests/**", "pyproject.toml", ".github/workflows/python.yml"]
+  pull_request:
+    paths: ["superinstance/**", "tests/**", "pyproject.toml", ".github/workflows/python.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.13"]
+        include:
+          - { os: windows-latest, python: "3.13" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]" build
+      - run: ruff check superinstance tests
+      - run: python -m pytest
+      - name: What would be published
+        shell: bash
+        run: |
+          python -m build
+          tar tzf dist/*.tar.gz | sort
+          # Only the package and its tests. 0.1.1 held the whole repository.
+          ! tar tzf dist/*.tar.gz | grep -vE '^[^/]+/(superinstance/|tests/|README.md|LICENSE|pyproject.toml|PKG-INFO|\.gitignore)'

@@ -2,14 +2,22 @@
 
 from __future__ import annotations
 
+import logging
+import math
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from .exceptions import ModelError
+from .models import Model, find_embedder
+
+log = logging.getLogger(__name__)
+
 
 class AgentMemory:
     """Persistent memory stored as markdown files.
-    
+
     Directory structure:
         {base_dir}/{agent_name}/
             SOUL.md      - identity
@@ -18,7 +26,16 @@ class AgentMemory:
             diary/       - session logs
     """
 
-    def __init__(self, agent_name: str, base_dir: str | Path | None = None):
+    def __init__(
+        self,
+        agent_name: str,
+        base_dir: str | Path | None = None,
+        embedder: Model | str | None = None,
+    ):
+        # The name becomes a folder, so it must not lead out of base_dir.
+        if not agent_name or re.search(r"[/\\\0]", agent_name) or agent_name in (".", ".."):
+            raise ValueError(f"not a name for an agent: {agent_name!r}")
+        self.embedder = embedder
         self.agent_name = agent_name
         self.base_dir = Path(base_dir) if base_dir else Path.home() / ".superinstance" / "agents"
         self.agent_dir = self.base_dir / agent_name
@@ -43,40 +60,41 @@ class AgentMemory:
         }
         for key, path in self._files.items():
             if not path.exists():
-                path.write_text(defaults[key])
+                path.write_text(defaults[key], encoding="utf-8")
 
     def remember(self, fact: str, category: str = "general") -> None:
-        """Store a fact."""
+        """Store a fact. It is kept on one line, whatever it holds."""
+        fact = " ".join(fact.splitlines())
         timestamp = datetime.now().isoformat()
         entry = f"- [{timestamp}] [{category}] {fact}\n"
-        
-        with open(self._files["MEMORY.md"], "a") as f:
+
+        with open(self._files["MEMORY.md"], "a", encoding="utf-8") as f:
             f.write(entry)
-        
+
         today = datetime.now().strftime("%Y-%m-%d")
-        with open(self.diary_dir / f"{today}.md", "a") as f:
+        with open(self.diary_dir / f"{today}.md", "a", encoding="utf-8") as f:
             f.write(f"- [{timestamp}] {fact}\n")
 
     def recall(self, query: str | None = None) -> str:
         """Retrieve memories."""
-        text = self._files["MEMORY.md"].read_text()
-        lines = [l for l in text.split("\n") if l.strip().startswith("- [")]
-        
+        text = self._files["MEMORY.md"].read_text(encoding="utf-8")
+        lines = [line for line in text.split("\n") if line.strip().startswith("- [")]
+
         if not query:
             return "\n".join(lines) if lines else "No memories yet."
-        
-        matching = [l for l in lines if query.lower() in l.lower()]
+
+        matching = [line for line in lines if query.lower() in line.lower()]
         return "\n".join(matching) if matching else "No memories match."
 
     def read_soul(self) -> str:
-        return self._files["SOUL.md"].read_text()
+        return self._files["SOUL.md"].read_text(encoding="utf-8")
 
     def read_user(self) -> str:
-        return self._files["USER.md"].read_text()
+        return self._files["USER.md"].read_text(encoding="utf-8")
 
     def stats(self) -> dict[str, Any]:
-        text = self._files["MEMORY.md"].read_text()
-        entries = len([l for l in text.split("\n") if l.strip().startswith("- [")])
+        text = self._files["MEMORY.md"].read_text(encoding="utf-8")
+        entries = len([line for line in text.split("\n") if line.strip().startswith("- [")])
         return {
             "entries": entries,
             "diary_days": len(list(self.diary_dir.iterdir())),
@@ -89,97 +107,54 @@ class AgentMemory:
         self.remember(f"key:{key} → {value}", "kvstore")
 
     def retrieve(self, key: str) -> str | None:
-        """Retrieve a stored value by key."""
-        text = self._files["MEMORY.md"].read_text()
+        """Retrieve the value last stored under a key."""
+        text = self._files["MEMORY.md"].read_text(encoding="utf-8")
         prefix = f"key:{key} → "
-        for line in text.split("\n"):
+        for line in reversed(text.split("\n")):
             if prefix in line:
                 return line.split(prefix, 1)[1].strip()
         return None
 
     def search(self, query: str, semantic: bool = True) -> list[str]:
-        """Search over memories with optional semantic matching.
-        
-        When semantic=True and DEEPINFRA_API_KEY is set, uses
-        embedding-based similarity search. Otherwise falls back
-        to substring matching.
+        """Search the memories, best first.
+
+        With ``semantic=True`` and an embedding model (this memory's own, or
+        the one SUPERINSTANCE_EMBED_MODEL names), every memory comes back in
+        order of likeness in meaning. Otherwise, or when the model does not
+        answer, those that contain the text do.
         """
-        text = self._files["MEMORY.md"].read_text()
-        lines = [l.strip() for l in text.split("\n") if l.strip().startswith("- [")]
-        
+        text = self._files["MEMORY.md"].read_text(encoding="utf-8")
+        lines = [line.strip() for line in text.split("\n") if line.strip().startswith("- [")]
         if not lines:
             return []
-        
         if semantic:
-            import os
-            api_key = os.environ.get("DEEPINFRA_API_KEY") or os.environ.get("DEEPINFRA_KEY")
-            if api_key:
-                try:
-                    return self._semantic_search(query, lines, api_key)
-                except Exception:
-                    pass  # Fall through
-        
-        # Fallback: substring matching
-        return [l for l in lines if query.lower() in l.lower()]
-
-    def _semantic_search(self, query: str, lines: list[str], api_key: str) -> list[str]:
-        """Embedding-based semantic search via DeepInfra."""
-        import httpx
-        
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        }
-        
-        # Extract just the fact text from each line (remove timestamp prefix)
-        facts = []
-        for line in lines:
-            # Format: - [timestamp] [category] fact
-            parts = line.split("] ", 2)
-            if len(parts) >= 3:
-                facts.append(parts[-1].strip())
-            else:
-                facts.append(line)
-        
-        # Batch compute embeddings
-        inputs = [query] + facts
-        resp = httpx.post(
-            "https://api.deepinfra.com/v1/openai/embeddings",
-            headers=headers,
-            json={"model": "BAAI/bge-base-en-v1.5", "input": inputs},
-            timeout=30.0,
-        )
-        resp.raise_for_status()
-        data = resp.json()["data"]
-        
-        # Sort by index and extract vectors
-        vectors = {d["index"]: d["embedding"] for d in data}
-        query_vec = vectors[0]
-        
-        # Cosine similarity (dot product on normalized vectors)
-        import math
-        def dot(a, b):
-            return sum(x * y for x, y in zip(a, b))
-        def norm(v):
-            return math.sqrt(sum(x * x for x in v))
-        
-        qn = norm(query_vec)
-        scored = []
-        for i, fact in enumerate(facts):
-            vec = vectors.get(i + 1)
-            if vec:
-                sim = dot(query_vec, vec) / (qn * norm(vec)) if qn > 0 else 0
-                scored.append((sim, lines[i]))
-        
-        # Sort by similarity descending
-        scored.sort(key=lambda x: -x[0])
-        return [line for _, line in scored]
+            try:
+                embedder = find_embedder(self.embedder)
+                if embedder is not None:
+                    return _by_likeness(embedder, query, lines)
+            except ModelError as error:
+                log.warning("searching %s by text alone: %s", self.agent_name, error)
+        return [line for line in lines if query.lower() in line.lower()]
 
     def clear(self) -> None:
         """Clear all memories."""
-        self._files["MEMORY.md"].write_text("# Long-Term Memory\n\n")
+        self._files["MEMORY.md"].write_text("# Long-Term Memory\n\n", encoding="utf-8")
         for f in self.diary_dir.iterdir():
             f.unlink()
 
     def __repr__(self) -> str:
         return f"AgentMemory({self.agent_name!r}, entries={self.stats()['entries']})"
+
+
+def _by_likeness(embedder: Model, query: str, lines: list[str]) -> list[str]:
+    # Only the fact counts, not the "[time] [category]" before it.
+    facts = [line.split("] ", 2)[-1].strip() or line for line in lines]
+    wanted, *vectors = embedder.embed([query, *facts])
+    size = math.hypot(*wanted)
+
+    def likeness(vector: list[float]) -> float:
+        length = size * math.hypot(*vector)
+        return sum(x * y for x, y in zip(wanted, vector, strict=True)) / length if length else 0.0
+
+    scored = sorted(zip(map(likeness, vectors), lines, strict=True), key=lambda pair: -pair[0])
+    return [line for _, line in scored]

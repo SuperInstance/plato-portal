@@ -1,10 +1,8 @@
 """Tests for the SuperInstance SDK."""
 
-from pathlib import Path
-
 import pytest
 
-from superinstance import Agent, Fleet, AgentMemory
+from superinstance import Agent, AgentMemory, Fleet
 from superinstance.exceptions import AgentNotFoundError
 
 
@@ -166,4 +164,4 @@ class TestFleet:
 
     def test_repr(self, tmp_path):
         fleet = Fleet("test_fleet", memory_dir=tmp_path)
-        assert "Fleet('test_fleet', agents=0)" == repr(fleet)
+        assert repr(fleet) == "Fleet('test_fleet', agents=0)"
