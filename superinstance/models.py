@@ -23,7 +23,6 @@ Uses the standard library only.
 
 from __future__ import annotations
 
-import ipaddress
 import json
 import os
 import time
@@ -35,6 +34,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any, Protocol, cast, runtime_checkable
 from urllib.parse import urlsplit, urlunsplit
 
+from ._net import is_nearby, opener
 from .exceptions import ModelError
 
 Message = Mapping[str, str]
@@ -110,7 +110,7 @@ class Model:
             raise ModelError(f"not an http address: {self.base_url!r}")
         if url.username or url.password:
             raise ModelError("put the key in api_key, not in the address")
-        if self.api_key and url.scheme == "http" and not _is_nearby(url.hostname):
+        if self.api_key and url.scheme == "http" and not is_nearby(url.hostname):
             raise ModelError(
                 f"{url.hostname} is not on this network, and http would send the key "
                 "where others can read it: use https"
@@ -207,7 +207,7 @@ class Model:
             request = urllib.request.Request(self.base_url + path, data, headers, method="POST")
             wait = 0.5 * 2 ** (self.retries - left)
             try:
-                with _opener.open(request, timeout=self.timeout) as response:
+                with opener.open(request, timeout=self.timeout) as response:
                     raw = response.read()
             except urllib.error.HTTPError as error:
                 with error:
@@ -347,33 +347,6 @@ def _as_before(variable: str) -> Model | None:
         stacklevel=4,
     )
     return Model(name, SERVICES["deepinfra"].base_url, api_key=key)
-
-
-class _NoRedirects(urllib.request.HTTPRedirectHandler):
-    """A redirect would carry the key along to wherever it points."""
-
-    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
-        return None
-
-
-_opener = urllib.request.build_opener(_NoRedirects)
-
-
-def _is_nearby(host: str) -> bool:
-    """On this machine or the local network, as far as the name can tell."""
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        return "." not in host or host.endswith(
-            (".local", ".lan", ".home", ".internal", ".home.arpa")
-        )
-    # 100.64/10 is what Tailscale and the like hand out.
-    return (
-        address.is_private
-        or address.is_loopback
-        or address.is_link_local
-        or (address.version == 4 and address in ipaddress.ip_network("100.64.0.0/10"))
-    )
 
 
 def _retry_after(error: urllib.error.HTTPError) -> float | None:

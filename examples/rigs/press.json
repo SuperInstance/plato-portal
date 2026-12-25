@@ -1,0 +1,16 @@
+{
+  "rig": 1,
+  "name": "press",
+  "about": "Reads a headline, has a model write a line about it, waits for a person, then sends it. Set FEED_URL, HOOK_URL and SUPERINSTANCE_MODEL.",
+  "parts": {
+    "headline": {"part": "fetch", "settings": {"url": "$FEED_URL", "pick": "items.0.title"}, "every": 600},
+    "writer": {"part": "model", "settings": {"prompt": "One friendly sentence about this headline, and nothing else: {value}"}},
+    "editor": {"part": "approve", "settings": {"folder": "press-desk"}},
+    "post": {"part": "send", "settings": {"url": "$HOOK_URL", "key": "text"}}
+  },
+  "wires": [
+    {"from": "headline.out", "to": "writer.value"},
+    {"from": "writer.out", "to": "editor.value"},
+    {"from": "editor.approved", "to": "post.value"}
+  ]
+}

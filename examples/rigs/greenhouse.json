@@ -1,0 +1,21 @@
+{
+  "rig": 1,
+  "name": "greenhouse",
+  "about": "Keeps a room at 21 degrees and speaks up below 18. The room is made up; put a sensor and a heater in its place.",
+  "parts": {
+    "room": {"part": "room:Room"},
+    "smooth": {"part": "mean", "settings": {"window": 5}},
+    "target": {"part": "value", "settings": {"value": 21.0}},
+    "heater": {"part": "pid", "settings": {"kp": 0.4, "ki": 0.02}},
+    "cold": {"part": "threshold", "settings": {"below": 18.0, "back": 18.5}},
+    "diary": {"part": "log", "settings": {"path": "greenhouse.jsonl"}, "every": 10}
+  },
+  "wires": [
+    {"from": "room.temp_C", "to": "smooth.value"},
+    {"from": "smooth.out", "to": "heater.value"},
+    {"from": "target.out", "to": "heater.target"},
+    {"from": "heater.out", "to": "room.heat", "feedback": true},
+    {"from": "smooth.out", "to": "cold.value"},
+    {"from": "smooth.out", "to": "diary.value"}
+  ]
+}

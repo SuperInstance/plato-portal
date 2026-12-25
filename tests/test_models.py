@@ -27,7 +27,8 @@ class Server:
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
-                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                length = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(length)) if length else None
                 outer.requests.append((self.path, dict(self.headers), body))
                 status, headers, reply = (
                     outer.script.pop(0) if outer.script else outer.usual(self.path, body)
